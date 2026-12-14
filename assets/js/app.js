@@ -362,7 +362,7 @@ async function loadMemoryPage(){
         await api("/ai/memory/settings",{method:"PATCH",body:JSON.stringify({
           memory_enabled:$("#memEnabled").checked,
           require_sensitive_consent:$("#memSensitive").checked,
-          max_memories:Number($("#memMax").value||1000),
+          max_memories: Number.isFinite(parsedMax) && parsedMax > 0 ? parsedMax : 1000,
         })});
         const s2 = await api("/ai/memory/settings");
         toast("AI memory settings saved.");
