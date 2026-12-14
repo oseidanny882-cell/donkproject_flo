@@ -359,6 +359,7 @@ async function loadMemoryPage(){
     $("#memorySettingsForm").onsubmit = async e => {
       e.preventDefault();
       try{
+        const parsedMax = parseInt($("#memMax")?.value, 10);
         await api("/ai/memory/settings",{method:"PATCH",body:JSON.stringify({
           memory_enabled:$("#memEnabled").checked,
           require_sensitive_consent:$("#memSensitive").checked,
