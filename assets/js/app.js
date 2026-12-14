@@ -407,25 +407,25 @@ async function loadMemoryPage(){
         loadPage("memory");
       }
     };
-    $("memSearch").oninput=async()=>{
-      const q=$("memSearch").value.trim();
-      if(!q){$("memSearchResults").innerHTML="";return;}
+    $("#memSearch").oninput=async()=>{
+      const q=$("#memSearch").value.trim();
+      if(!q){$("#memSearchResults").innerHTML="";return;}
       try{
         const res=await api(`/ai/memory/search?q=${encodeURIComponent(q)}`);
-        $("memSearchResults").innerHTML = res.length ? res.map(m => `
+        $("#memSearchResults").innerHTML = res.length ? res.map(m => `
           <div class="list-row" style="padding:10px 0"><div class="row-main"><b>${esc(m.category||"Memory")}</b><div style="margin-top:4px">${esc(m.content)}</div></div></div>
         `).join("") : empty("No matching memories");
-      }catch(err){$("memSearchResults").textContent=err.message;}
+      }catch(err){$("#memSearchResults").textContent=err.message;}
     };
-  }catch(e){$("pageContent").innerHTML=heading("Unable to load AI memory","Please try again.")+`<div class="card">${esc(e.message)}</div>`;}
+  }catch(e){$("#pageContent").innerHTML=heading("Unable to load AI memory","Please try again.")+`<div class="card">${esc(e.message)}</div>`;}
 }
 
 async function loadBackupPage(){
   try{
     const records = await api("/backup/records");
     const schedule = await api("/backup/schedule");
-    $("backupStatus").textContent = `Schedule: ${schedule.schedule_type} · ${schedule.is_active ? "Active" : "Inactive"}`;
-    $("backupList").innerHTML = records.length ? records.map(r => `
+    $("#backupStatus").textContent = `Schedule: ${schedule.schedule_type} · ${schedule.is_active ? "Active" : "Inactive"}`;
+    $("#backupList").innerHTML = records.length ? records.map(r => `
       <div class="list-row" style="padding:10px 0;border:1px solid var(--line);border-radius:8px">
         <div class="row-main">
           <b>${esc(r.backup_type)}</b>
