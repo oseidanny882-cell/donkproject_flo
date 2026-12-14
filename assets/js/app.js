@@ -457,7 +457,7 @@ async function loadBackupPage(){
       toast("Schedule updated.");
       loadPage("backup");
     };
-    $("restoreBackupBtn").onclick=async()=>{
+    $("#restoreBackupBtn").onclick=async()=>{
       const target=prompt("Enter backup ID to restore:");
       if(!target)return;
       if(!confirm("WARNING: This will overwrite current data. A recovery point will be created first. Continue?"))return;
@@ -467,13 +467,13 @@ async function loadBackupPage(){
         loadPage("backup");
       }catch(err){toast(err.message);}
     };
-  }catch(e){$("pageContent").innerHTML=heading("Unable to load backup","Please try again.")+`<div class="card">${esc(e.message)}</div>`;}
+  }catch(e){$("#pageContent").innerHTML=heading("Unable to load backup","Please try again.")+`<div class="card">${esc(e.message)}</div>`;}
 }
 
 async function loadGlobalSearchPage(q){
   try{
     const res=await api(`/search/global?q=${encodeURIComponent(q)}`);
-    $("globalSearchResults").innerHTML = `
+    $("#globalSearchResults").innerHTML = `
       <div style="margin-bottom:12px"><b>${res.total}</b> result${res.total!==1?"s":""} for "<span style="color:var(--accent)">${esc(q)}</span>"</div>
       ${res.results.length ? res.results.map(r => `
         <div class="list-row" style="padding:10px 0;border-bottom:1px solid var(--line)">
@@ -486,7 +486,7 @@ async function loadGlobalSearchPage(q){
         </div>
       `).join("") : empty("No matches","Try another search term.")}
     `;
-  }catch(e){$("globalSearchResults").textContent=e.message;}
+  }catch(e){$("#globalSearchResults").textContent=e.message;}
 }
 
 function fileManagerPageHTML(){
@@ -512,7 +512,7 @@ async function loadFileManagerPage(){
     const folders = await api("/files/folders");
     const files = await api("/files");
     const summary = await api("/files/storage-summary");
-    $("folderBar").innerHTML = folders.length ? folders.map(f => `
+    $("#folderBar").innerHTML = folders.length ? folders.map(f => `
       <button class="tag" style="cursor:pointer" data-folder="${f.id}">${esc(f.name)}</button>
     `).join("") : empty("No folders yet","Create a folder to organise your files.");
     document.querySelectorAll("[data-folder]").forEach(b=>b.onclick=async()=>{
@@ -520,7 +520,7 @@ async function loadFileManagerPage(){
       const fs = await api(`/files?folder_id=${fid}`);
       renderFiles(fs);
     });
-    $("addFolderBtn").onclick=async()=>{
+    $("#addFolderBtn").onclick=async()=>{
       const name=prompt("Folder name:");
       if(!name||!name.trim())return;
       await api("/files/folders",{method:"POST",body:JSON.stringify({name:name.trim()})});
@@ -528,8 +528,8 @@ async function loadFileManagerPage(){
       loadPage("files");
     };
     renderFiles(files);
-    $("storageSummary").textContent = `Storage: ${(summary.total_bytes/1024/1024).toFixed(2)} MB / ${(summary.limit_bytes/1024/1024).toFixed(0)} MB (${summary.used_percent}%) · ${summary.file_count} files`;
-    $("fileSearch").oninput=async()=>{
+    $("#storageSummary").textContent = `Storage: ${(summary.total_bytes/1024/1024).toFixed(2)} MB / ${(summary.limit_bytes/1024/1024).toFixed(0)} MB (${summary.used_percent}%) · ${summary.file_count} files`;
+    $("#fileSearch").oninput=async()=>{
       const q=$("fileSearch").value.trim();
       if(!q){renderFiles(files);return;}
       try{
@@ -537,7 +537,7 @@ async function loadFileManagerPage(){
         renderFiles(res);
       }catch(err){toast(err.message);}
     };
-    $("uploadForm").onsubmit=async e=>{
+    $("#uploadForm").onsubmit=async e=>{
       e.preventDefault();
       const fd=new FormData();
       fd.append("file",$("uploadFile").files[0]);
@@ -549,11 +549,11 @@ async function loadFileManagerPage(){
         loadPage("files");
       }catch(err){toast(err.message);}
     };
-  }catch(e){$("pageContent").innerHTML=heading("Unable to load file manager","Please try again.")+`<div class="card">${esc(e.message)}</div>`;}
+  }catch(e){$("#pageContent").innerHTML=heading("Unable to load file manager","Please try again.")+`<div class="card">${esc(e.message)}</div>`;}
 }
 
 function renderFiles(files){
-  $("fileList").innerHTML = files.length ? files.map(f => `
+  $("#fileList").innerHTML = files.length ? files.map(f => `
     <div class="list-row" style="padding:10px 0;border:1px solid var(--line);border-radius:8px">
       <div class="row-main">
         <b>${esc(f.filename)}</b><small>${(f.size/1024).toFixed(1)} KB · ${new Date(f.created_at||"").toLocaleDateString()}</small>
