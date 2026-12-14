@@ -543,7 +543,7 @@ async function loadFileManagerPage(){
       e.preventDefault();
       const fd=new FormData();
       fd.append("file",$("#uploadFile").files[0]);
-      const cat=$("fileCategory").value.trim();
+      const cat=$("#fileCategory").value.trim();
       if(cat)fd.append("category",cat);
       try{
         await api("/files",{method:"POST",body:fd});
