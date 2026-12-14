@@ -7,7 +7,11 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function api(path, options = {}) {
   const headers = new Headers(options.headers || {});
-  if (options.body) headers.set("Content-Type", "application/json");
+  if (options.body && !(options.body instanceof FormData)) {
+  headers.set("Content-Type", "application/json");
+}
+
+ 
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
   const response = await fetch(`${API}${path}`, { ...options, headers });
@@ -539,18 +543,26 @@ async function loadFileManagerPage(){
         renderFiles(res);
       }catch(err){toast(err.message);}
     };
-    $("#uploadForm").onsubmit=async e=>{
+       $("#uploadForm").onsubmit = async e => {
       e.preventDefault();
-      const fd=new FormData();
-      fd.append("file",$("#uploadFile").files[0]);
-      const cat=$("#fileCategory").value.trim();
-      if(cat)fd.append("category",cat);
-      try{
-        await api("/files",{method:"POST",body:fd});
+      const fileInput = $("#uploadFile");
+      if (!fileInput || !fileInput.files.length) {
+        toast("Please select a file first.");
+        return;
+      }
+      const fd = new FormData();
+      fd.append("file", fileInput.files[0]);
+      const cat = ($("#fileCategory")?.value || "").trim();
+      if (cat) fd.append("category", cat);
+      try {
+        await api("/files", { method: "POST", body: fd });
         toast("File uploaded.");
         loadPage("files");
-      }catch(err){toast(err.message);}
+      } catch (err) {
+        toast(err.message);
+      }
     };
+
   }catch(e){$("#pageContent").innerHTML=heading("Unable to load file manager","Please try again.")+`<div class="card">${esc(e.message)}</div>`;}
 }
 
