@@ -1,2 +1,2 @@
 //  I will change it to my deployed url when i deploy it to the server
-window.DONK_FLO_CONFIG = { API_BASE: "http://127.0.0.1:8000/api/v1" };
+window.DONK_FLO_CONFIG = { API_BASE: "https://donkproject-floback.onrender.com" };
