@@ -353,22 +353,22 @@ async function loadMemoryPage(){
   try{
     const settings = await api("/ai/memory/settings");
     const memories = await api("/ai/memory");
-    $("memEnabled").checked = settings.memory_enabled;
-    $("memSensitive").checked = settings.require_sensitive_consent;
-    $("memMax").value = settings.max_memories;
-    $("memorySettingsForm").onsubmit = async e => {
+    $("#memEnabled").checked = settings.memory_enabled;
+    $("#memSensitive").checked = settings.require_sensitive_consent;
+    $("#memMax").value = settings.max_memories;
+    $("#memorySettingsForm").onsubmit = async e => {
       e.preventDefault();
       try{
         await api("/ai/memory/settings",{method:"PATCH",body:JSON.stringify({
-          memory_enabled:$("memEnabled").checked,
-          require_sensitive_consent:$("memSensitive").checked,
-          max_memories:Number($("memMax").value||1000),
+          memory_enabled:$("#memEnabled").checked,
+          require_sensitive_consent:$("#memSensitive").checked,
+          max_memories:Number($("#memMax").value||1000),
         })});
         const s2 = await api("/ai/memory/settings");
         toast("AI memory settings saved.");
       }catch(err){toast(err.message);}
     };
-    $("memoriesList").innerHTML = memories.length ? memories.map(m => `
+    $("#memoriesList").innerHTML = memories.length ? memories.map(m => `
       <div class="list-row" style="padding:10px 0;border:1px solid var(--line);border-radius:8px">
         <div class="row-main">
           <b style="color:var(--accent)">${esc(m.category||"Memory")}</b>
@@ -401,7 +401,7 @@ async function loadMemoryPage(){
       toast("Memory saved.");
       loadPage("memory");
     };
-    $("clearMemoriesBtn").onclick=async()=>{
+    $("#clearMemoriesBtn").onclick=async()=>{
       if(confirm("Clear ALL AI memories? This cannot be undone.")){
         await api("/ai/memory/clear",{method:"POST"});
         toast("All memories cleared.");
@@ -443,14 +443,14 @@ async function loadBackupPage(){
     document.querySelectorAll("[data-bk-del]").forEach(b=>b.onclick=async()=>{
       if(confirm("Delete this backup?")){await api(`/backup/records/${b.dataset.bkDel}`,{method:"DELETE"});loadPage("backup");}
     });
-    $("createBackupBtn").onclick=async()=>{
+    $("#createBackupBtn").onclick=async()=>{
       try{
         await api("/backup/create",{method:"POST",body:JSON.stringify({backup_type:"manual"})});
         toast("Backup created.");
         loadPage("backup");
       }catch(err){toast(err.message);}
     };
-    $("backupScheduleBtn").onclick=async()=>{
+    $("#backupScheduleBtn").onclick=async()=>{
       const type=prompt("Schedule type (manual/daily/weekly):",schedule.schedule_type);
       if(!type)return;
       const active=confirm("Enable automatic backups?");
@@ -531,7 +531,7 @@ async function loadFileManagerPage(){
     renderFiles(files);
     $("#storageSummary").textContent = `Storage: ${(summary.total_bytes/1024/1024).toFixed(2)} MB / ${(summary.limit_bytes/1024/1024).toFixed(0)} MB (${summary.used_percent}%) · ${summary.file_count} files`;
     $("#fileSearch").oninput=async()=>{
-      const q=$("fileSearch").value.trim();
+      const q=$("#fileSearch").value.trim();
       if(!q){renderFiles(files);return;}
       try{
         const res=await api(`/files/search?q=${encodeURIComponent(q)}`);
@@ -541,7 +541,7 @@ async function loadFileManagerPage(){
     $("#uploadForm").onsubmit=async e=>{
       e.preventDefault();
       const fd=new FormData();
-      fd.append("file",$("uploadFile").files[0]);
+      fd.append("file",$("#uploadFile").files[0]);
       const cat=$("fileCategory").value.trim();
       if(cat)fd.append("category",cat);
       try{
