@@ -392,7 +392,7 @@ async function loadMemoryPage(){
     document.querySelectorAll("[data-mem-del]").forEach(b=>b.onclick=async()=>{
       if(confirm("Delete this memory?")){await api(`/ai/memory/${b.dataset.memDel}`,{method:"DELETE"});loadPage("memory");}
     });
-    $("addMemoryBtn").onclick=async()=>{
+    $("#addMemoryBtn").onclick=async()=>{
       const content=prompt("What should the AI remember?");
       if(!content||!content.trim())return;
       const category=prompt("Category (e.g. Preferences, Projects, Progress):");
