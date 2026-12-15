@@ -566,6 +566,26 @@ async function loadFileManagerPage(){
   }catch(e){$("#pageContent").innerHTML=heading("Unable to load file manager","Please try again.")+`<div class="card">${esc(e.message)}</div>`;}
 }
 
+async function downloadFile(fileId, filename = "download") {
+  try {
+    const res = await fetch(`${API}/files/${fileId}/download`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {}
+    });
+    if (!res.ok) throw new Error(`Download failed (${res.status})`);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    toast(err.message);
+  }
+}
+
 function renderFiles(files){
   $("#fileList").innerHTML = files.length ? files.map(f => `
     <div class="list-row" style="padding:10px 0;border:1px solid var(--line);border-radius:8px">
@@ -575,12 +595,17 @@ function renderFiles(files){
         ${f.description ? `<div style="margin-top:4px;color:var(--muted);font-size:11px">${esc(f.description)}</div>` : ""}
       </div>
       <div style="display:flex;gap:8px">
-        <a class="text-btn" href="${API}/files/${f.id}/download" target="_blank" rel="noopener">Download</a>
+        <button class="text-btn" data-file-dl="${f.id}">Download</button>
         <button class="mini-btn" data-file-rename="${f.id}">Rename</button>
         <button class="mini-btn" data-file-del="${f.id}">Delete</button>
       </div>
     </div>
   `).join("") : empty("No files","Upload your first file.");
+  document.querySelectorAll("[data-file-dl]").forEach(b=>b.onclick=()=>{
+    const id=Number(b.dataset.fileDl);
+    const f=files.find(x=>x.id===id);
+    downloadFile(id, f?.filename || "download");
+  });
   document.querySelectorAll("[data-file-del]").forEach(b=>b.onclick=async()=>{
     if(confirm("Delete this file?")){await api(`/files/${b.dataset.fileDel}`,{method:"DELETE"});loadPage("files");}
   });
@@ -592,6 +617,7 @@ function renderFiles(files){
     }
   });
 }
+
 
 function backupPageHTML(){
   return `<div class="card">
